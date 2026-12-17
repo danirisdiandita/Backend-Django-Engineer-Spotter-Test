@@ -121,6 +121,9 @@
   html {
     scrollbar-gutter: stable;
   }
+  :is(button, [role="button"], [role="tab"], a[href], label[for], summary, select):not(:disabled) {
+    cursor: pointer;
+  }
   * {
     @apply border-border outline-ring/50;
     }
