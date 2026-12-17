@@ -1,0 +1,15 @@
+language: "python"
+layer: "application"
+
+tasks:
+  dev:
+    command: "uv run python manage.py runserver 127.0.0.1:8000"
+    preset: "server"
+  test:
+    command: "uv run pytest -q"
+  lint:
+    command: "uv run ruff check ."
+  format:
+    command: "uv run ruff format --check ."
+  check:
+    command: "uv run python manage.py check"

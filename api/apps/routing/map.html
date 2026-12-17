@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Route map (mock data)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>html,body,#map{height:100%;margin:0}</style>
+</head>
+<body>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const plan = __PLAN__;
+const line = L.geoJSON(plan.route.geometry, {style: {color: "#2f6fed", weight: 5}});
+const map = L.map("map").fitBounds(line.getBounds(), {padding: [30, 30]});
+line.addTo(map);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {attribution: "&copy; OpenStreetMap contributors"}).addTo(map);
+[plan.start, plan.finish].forEach((p, i) => L.circleMarker([p.lat, p.lng],
+  {radius: 9, color: "#111827", fillColor: i ? "#111827" : "#fff", fillOpacity: 1})
+  .addTo(map).bindPopup((i ? "Finish: " : "Start: ") + p.label));
+plan.fuel_stops.forEach((s, i) => L.circleMarker([s.lat, s.lng], {radius: 8, color: "#c2410c", fillColor: "#fb923c", fillOpacity: 1})
+  .addTo(map).bindPopup(`#${i + 1} ${s.name}<br>${s.city}, ${s.state}<br>$${s.price_per_gallon}/gal, ${s.gallons} gal, $${s.cost}`));
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+language: "typescript"
+layer: "application"
+
+tasks:
+  dev:
+    command: "npm run dev"
+    preset: "server"
+  build:
+    command: "npm run build"
+    outputs: ["dist"]
+  lint:
+    command: "npm run lint"

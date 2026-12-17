@@ -1,0 +1,6 @@
+projects:
+  api: "api"
+  api-demo: "api-demo"
+
+vcs:
+  defaultBranch: "main"
