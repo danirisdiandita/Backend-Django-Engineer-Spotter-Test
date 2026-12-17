@@ -46,4 +46,5 @@ Always build UI with [shadcn/ui](https://ui.shadcn.com) components and Tailwind 
 - Add a component with `npx shadcn@latest add <name>` from `api-demo/`. Never hand-write a button, card, input, table, badge, alert, tabs or tooltip that shadcn provides.
 - Generated components live in `api-demo/src/components/ui/`. Extend them there, for example a new `Badge` variant, so every screen shares the change.
 - No custom CSS files or class names. `src/index.css` holds only the shadcn theme. Leaflet's own stylesheet is the one exception.
+- Clickable elements get `cursor: pointer` from one base rule in `src/index.css`. Don't add `cursor-pointer` per component; if a new clickable element misses it, extend that rule.
 - Use theme tokens (`bg-muted`, `text-muted-foreground`, `text-destructive`) instead of raw colours. The `mock` and `success` badge variants are the place for status colours.
