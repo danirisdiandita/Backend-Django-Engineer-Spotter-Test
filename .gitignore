@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.pytest_cache/
+.ruff_cache/
+staticfiles/
+.worktrees/
+node_modules/
+dist/
+.moon/cache/
+.moon/docker/
