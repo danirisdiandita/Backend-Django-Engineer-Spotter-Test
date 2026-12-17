@@ -4,14 +4,34 @@ export type Result =
   | { kind: 'ok'; status: number; ms: number; body: unknown }
   | { kind: 'error'; message: string; status?: number; ms?: number; body?: unknown }
 
+function requestInit(endpoint: Endpoint) {
+  return endpoint.body === undefined
+    ? { method: endpoint.method, headers: {} as Record<string, string>, body: undefined }
+    : {
+        method: endpoint.method,
+        headers: { 'Content-Type': 'application/json' } as Record<string, string>,
+        body: JSON.stringify(endpoint.body),
+      }
+}
+
+export function absoluteUrl(endpoint: Endpoint): string {
+  return new URL(endpoint.path, window.location.origin).href
+}
+
+export function toCurl(endpoint: Endpoint): string {
+  const { method, headers, body } = requestInit(endpoint)
+  const quote = (s: string) => `'${s.replaceAll("'", "'\\''")}'`
+  return [
+    `curl -X ${method} ${quote(absoluteUrl(endpoint))}`,
+    ...Object.entries(headers).map(([k, v]) => `-H ${quote(`${k}: ${v}`)}`),
+    ...(body === undefined ? [] : [`-d ${quote(body)}`]),
+  ].join(' \\\n  ')
+}
+
 export async function call(endpoint: Endpoint): Promise<Result> {
   const started = performance.now()
   try {
-    const res = await fetch(endpoint.path, {
-      method: endpoint.method,
-      headers: endpoint.body ? { 'Content-Type': 'application/json' } : undefined,
-      body: endpoint.body ? JSON.stringify(endpoint.body) : undefined,
-    })
+    const res = await fetch(endpoint.path, requestInit(endpoint))
     const ms = Math.round(performance.now() - started)
     const text = await res.text()
     const body = parse(text)

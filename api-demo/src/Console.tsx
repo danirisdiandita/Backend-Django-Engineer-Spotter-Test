@@ -1,12 +1,13 @@
 import { LoaderCircle, Send } from 'lucide-react'
 import { useState } from 'react'
+import { CopyButton } from '@/components/copy-button'
 import { MockBadge } from '@/components/mock-badge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { type Endpoint, endpoints } from '@/endpoints'
 import { cn } from '@/lib/utils'
-import { call, type Result } from '@/request'
+import { absoluteUrl, call, type Result, toCurl } from '@/request'
 
 export function Console() {
   const [selected, setSelected] = useState<Endpoint>(endpoints[0])
@@ -56,6 +57,7 @@ export function Console() {
             <CardTitle className="flex items-center gap-2">
               <MethodBadge method={selected.method} />
               <code className="truncate text-sm">{selected.path}</code>
+              <CopyButton text={absoluteUrl(selected)} label="Copy URL" />
               {selected.mock && <MockBadge label="mock" />}
             </CardTitle>
             <CardDescription className="line-clamp-3 h-[4.5rem]" title={selected.description}>
@@ -65,16 +67,16 @@ export function Console() {
           <CardContent className="flex flex-col gap-3">
             <Json
               value={selected.body ?? 'No request body'}
+              copyLabel={selected.body === undefined ? undefined : 'Copy request body'}
               className={cn('h-24', selected.body === undefined && 'text-muted-foreground')}
             />
-            <Button
-              className="self-start"
-              onClick={() => run(selected)}
-              disabled={pending}
-            >
-              {pending ? <LoaderCircle className="animate-spin" /> : <Send />}
-              Send
-            </Button>
+            <div className="flex gap-2">
+              <Button onClick={() => run(selected)} disabled={pending}>
+                {pending ? <LoaderCircle className="animate-spin" /> : <Send />}
+                Send
+              </Button>
+              <CopyButton text={toCurl(selected)} label="Copy as cURL" showLabel />
+            </div>
           </CardContent>
         </Card>
         {result ? (
@@ -100,12 +102,19 @@ function MethodBadge({ method }: { method: Endpoint['method'] }) {
   return <Badge variant={method === 'GET' ? 'secondary' : 'default'}>{method}</Badge>
 }
 
-function Json({ value, className }: { value: unknown; className?: string }) {
+type JsonProps = { value: unknown; copyLabel?: string; className?: string }
+
+function Json({ value, copyLabel, className }: JsonProps) {
   const text = typeof value === 'string' ? value : JSON.stringify(value, null, 2)
   return (
-    <pre className={cn('overflow-auto rounded-md bg-muted p-3 font-mono text-xs', className)}>
-      {text}
-    </pre>
+    <div className="relative">
+      <pre className={cn('overflow-auto rounded-md bg-muted p-3 font-mono text-xs', className)}>
+        {text}
+      </pre>
+      {copyLabel && (
+        <CopyButton text={text} label={copyLabel} className="absolute top-1.5 right-1.5" />
+      )}
+    </div>
   )
 }
 
@@ -136,7 +145,7 @@ function ResultView({ result }: { result: Result }) {
       </CardHeader>
       {result.body !== undefined && (
         <CardContent>
-          <Json value={result.body} className="max-h-[60vh]" />
+          <Json value={result.body} copyLabel="Copy response" className="max-h-[60vh]" />
         </CardContent>
       )}
     </Card>
